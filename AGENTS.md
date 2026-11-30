@@ -56,7 +56,7 @@ themes/sitrep/
   assets/css/site.css      all site styles (one plain stylesheet, no Sass, no Tailwind)
   static/brand/            logos and favicons, synced from the brand repo
   static/fonts/            self-hosted B612 / B612 Mono (WOFF2)
-  i18n/{de,fr,it}.yaml     UI strings used by the theme
+  i18n/{de,fr,it,en}.yaml  UI strings used by the theme
 ```
 
 ## Brand and design rules
@@ -79,14 +79,15 @@ The design follows `../brand/README.md`. The short version:
 
 ## Languages
 
-German is the default language and lives at `/`. French is at `/fr/`, Italian at `/it/`.
-English is not offered on the website (the app itself supports it).
+German is the default language and lives at `/`. French is at `/fr/`, Italian at `/it/`, English at `/en/`.
+French and Italian cover the whole site. English covers the pages (home, Funktionen, Für Ihren Stab, Einsetzen,
+Über uns, Changelog) and the blog list; it has no blog posts and no docs translations.
 
 - Translate a content file by adding a sibling with a language suffix:
   `funktionen/_index.md` → `funktionen/_index.fr.md`, `blog/x/index.md` → `blog/x/index.fr.md`.
 - Translated pages use translated URLs via `slug:` (single pages) or `url:` (sections), for
-  example `/fr/a-propos/` and `/fr/fonctionnalites/`. Keep the German file name as the key.
-- UI strings go into `themes/sitrep/i18n/{de,fr,it}.yaml`. **Add every key to all three files.**
+  example `/fr/a-propos/`, `/fr/fonctionnalites/` and `/en/features/`. Keep the German file name as the key.
+- UI strings go into `themes/sitrep/i18n/{de,fr,it,en}.yaml`. **Add every key to all four files.**
 - Menu labels are defined per language in `hugo.toml`. The `menu_title` front matter is
   informational only.
 - Translations are drafted by us and **should be reviewed by native speakers**. Mention this
@@ -103,6 +104,7 @@ English is not offered on the website (the app itself supports it).
   `https://github.com/f-eld-ch/sitrep` and `https://github.com/f-eld-ch/sitrep/blob/HEAD/LICENSE`.
   The license is **AGPL-3.0**.
 - Address readers with "Sie" in German, "vous" in French, "voi" in Italian.
+- English uses British spelling ("organisation", "colour"), like the English interface of the app.
 - Only state facts you can source (product README, docs, release notes). Do not invent prices,
   membership terms, training offers or release dates. Features that are not generally
   available carry the badge "Vorabversion" (see below) and must be updated when they ship.
@@ -111,26 +113,27 @@ English is not offered on the website (the app itself supports it).
 ### Terminology (official BABS terms)
 
 Use the terms of the BABS manual *Behelf Einsatz Lage* (2022-05, German/French/Italian) and the sitrep
-app. Do not invent translations; check these first.
+app. The manual has no English version: English follows the English interface of the app. Do not invent
+translations; check these first.
 
-| Concept | DE | FR | IT |
-|---|---|---|---|
-| Map (what you draw on) | Nachrichtenkarte | carte de renseignements | carta informativa |
-| Overall picture, e.g. the dashboard with persons, messages and resources | Lagebild | tableau de la situation | quadro della situazione |
-| Symbols of the BABS set | (zivile) Signaturen | signes conventionnels (civils) | segni convenzionali (civili) |
-| Message flow | Meldefluss | flux du message | flusso dei messaggi |
-| Triage | Triage | triage | triage |
-| Key message | Schlüsselnachricht | renseignements-clés | notizie chiave |
-| Operations journal | Einsatzjournal | journal d'intervention | giornale d'intervento |
-| Message sheet | Meldezettel | feuille de message | modulo di notifica |
-| Resource overview | Mittelübersicht | vue d'ensemble des moyens | compendio dei mezzi |
-| Department that receives messages | Ressort | domaine | settore |
-| Damage site | Schadenplatz | zone sinistrée | zona sinistrata |
-| Wall in the operations centre | Lagewand | paroi d'affichage | parete ANSIT |
+| Concept | DE | FR | IT | EN |
+|---|---|---|---|---|
+| Map (what you draw on) | Nachrichtenkarte | carte de renseignements | carta informativa | message map |
+| Overall picture, e.g. the dashboard with persons, messages and resources | Lagebild | tableau de la situation | quadro della situazione | situation map |
+| Symbols of the BABS set | (zivile) Signaturen | signes conventionnels (civils) | segni convenzionali (civili) | (civil) symbols |
+| Message flow | Meldefluss | flux du message | flusso dei messaggi | message flow |
+| Triage | Triage | triage | triage | triage |
+| Key message | Schlüsselnachricht | renseignements-clés | notizie chiave | key message |
+| Operations journal | Einsatzjournal | journal d'intervention | giornale d'intervento | operations journal |
+| Message sheet | Meldezettel | feuille de message | modulo di notifica | message sheet |
+| Resource overview | Mittelübersicht | vue d'ensemble des moyens | compendio dei mezzi | resource summary |
+| Department that receives messages | Ressort | domaine | settore | division |
+| Damage site | Schadenplatz | zone sinistrée | zona sinistrata | location |
+| Wall in the operations centre | Lagewand | paroi d'affichage | parete ANSIT | (phrased, e.g. "to pin on the wall") |
 
 - "Lagekarte" is **not** an official term. The map is the *Nachrichtenkarte*; "Lagebild" is the overall picture.
-- The sitrep-specific "Personenübersicht" is written *vue d'ensemble des personnes* / *compendio delle persone*
-  in FR/IT, next to the *Mittelübersicht*.
+- The sitrep-specific "Personenübersicht" is written *vue d'ensemble des personnes* / *compendio delle persone* /
+  *person summary* in FR/IT/EN, next to the *Mittelübersicht*.
 - In the sitrep app some FR/IT labels differ from the manual (e.g. "Suivi dessiné", "diario delle operazioni").
   On this website use the manual's terms.
 
@@ -203,12 +206,12 @@ docs/user/   Benutzerhandbuch    docs/admin/   Administration
   `draft: true` (sections use `cascade: draft: true`, per language file). They show up in previews
   (`--buildDrafts`) but not in the production build, and a draft `relref` target breaks that build. Remove
   the flag when the page has real content.
-- **Docs fall back to German.** Pages without a translation are served under `/fr/` and `/it/`
+- **Docs fall back to German.** Pages without a translation are served under `/fr/`, `/it/` and `/en/`
   with a notice ("nur auf Deutsch verfügbar"). This is configured with a `sites.matrix` mount in
   `hugo.toml`; do not remove it.
 - **English pages:** several admin docs are copied from the product repo in English. Mark them
-  with `contentlang: "en"` in the front matter. They then show an "only in English" notice and
-  the text is tagged `lang="en"`.
+  with `contentlang: "en"` in the front matter. They then show an "only in English" notice (not on
+  the English site) and the text is tagged `lang="en"`.
 - The admin docs are written here; the product repo holds no administrator documentation any more
   (`docs/administrator` only has a README that links here). Developer docs stay in the product repo
   (`docs/development`). Use GitHub URLs when linking to files that live there (not relative paths).

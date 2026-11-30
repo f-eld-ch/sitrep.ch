@@ -1,7 +1,7 @@
 # sitrep.ch
 
 The website of **sitrep**, the software for electronic situation display in command staffs (civil protection),
-published at <https://sitrep.ch>: features, how to use sitrep, blog and documentation, in German, French and Italian.
+published at <https://sitrep.ch>: features, how to use sitrep, blog and documentation, in German, French and Italian. The main pages are also available in English.
 
 sitrep itself is developed in [f-eld-ch/sitrep](https://github.com/f-eld-ch/sitrep). The association behind it,
 **F-ELD**, has its own site, <https://f-eld.ch> ([f-eld-ch/f-eld-ch.github.io](https://github.com/f-eld-ch/f-eld-ch.github.io)),
@@ -26,7 +26,7 @@ f-eld-ch/sitrep from GitHub at build time; set `HUGO_GITHUB_TOKEN` to avoid the 
 
 | Path | Content |
 | --- | --- |
-| `content/` | Pages, blog posts (page bundles) and documentation, in German with `*.fr.md` and `*.it.md` translations |
+| `content/` | Pages, blog posts (page bundles) and documentation, in German with `*.fr.md`, `*.it.md` and `*.en.md` translations |
 | `themes/sitrep/` | The theme: layouts, one stylesheet, brand tokens, fonts, UI strings |
 | `static/images/` | Screenshots (WebP) |
 | `scripts/` | `sync-brand.sh`, `cloudflare-build.sh`, `update-hugo.sh` |

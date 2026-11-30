@@ -88,6 +88,32 @@ defaultContentLanguageInSubdir = false
       name = "Blog"
       pageRef = "/blog"
       weight = 50
+  [languages.en]
+    locale = "en-CH"
+    label = "English"
+    weight = 4
+    [languages.en.params]
+      description = "sitrep.ch - Electronic situation display for Switzerland"
+    [[languages.en.menus.main]]
+      name = "Features"
+      pageRef = "/funktionen"
+      weight = 10
+    [[languages.en.menus.main]]
+      name = "For your staff"
+      pageRef = "/fuer-ihren-stab"
+      weight = 20
+    [[languages.en.menus.main]]
+      name = "Deploy"
+      pageRef = "/einsetzen"
+      weight = 30
+    [[languages.en.menus.main]]
+      name = "Documentation"
+      pageRef = "/docs"
+      weight = 40
+    [[languages.en.menus.main]]
+      name = "Blog"
+      pageRef = "/blog"
+      weight = 50
 
 [taxonomies]
   tag = "tags"
@@ -116,7 +142,7 @@ defaultContentLanguageInSubdir = false
   taxonomy = ["HTML"]
   term = ["HTML"]
 
-# Docs are German-only for now: serve them (untranslated) under /fr/ and /it/ too.
+# Docs fall back to German: serve them (untranslated) under /fr/, /it/ and /en/ too.
 # A translated page (e.g. foo.fr.md) takes precedence over the German original.
 [module]
   [[module.mounts]]
@@ -126,7 +152,7 @@ defaultContentLanguageInSubdir = false
     source = "content/docs"
     target = "content/docs"
     [module.mounts.sites.matrix]
-      languages = ["fr", "it"]
+      languages = ["fr", "it", "en"]
   [[module.mounts]]
     source = "static"
     target = "static"
