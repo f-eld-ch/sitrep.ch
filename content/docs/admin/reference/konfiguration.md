@@ -1,3 +1,4 @@
+| `--tiles-leader-only` | `SITREP_MAP_TILES_LEADER_ONLY` | `false` | Mehrere sitrep-Instanzen teilen sich dasselbe Kachelverzeichnis (ein gemeinsames Volume): nur die Instanz, die die Sperre hält, lädt herunter, aktualisiert und räumt auf. Die anderen übernehmen, was sie installiert hat, und springen ein, wenn sie ausfällt. Die Sperre liegt in PostgreSQL; ohne PostgreSQL läuft nur eine Instanz und die Option hat keine Wirkung. Ausschalten, wenn jede Instanz ein eigenes Verzeichnis hat. Wirkt nur mit `auto-download`. Schlüssel: `map.tiles.leader-only` |
 ---
 title: "Konfigurationsoptionen"
 description: "Alle Optionen von sitrep als Kommandozeilen-Flag, Umgebungsvariable und Konfigurationsdatei."
@@ -105,6 +106,7 @@ map:
   tiles:
     dir: "/var/lib/sitrep/tiles"
     auto-download: false
+    leader-only: false
     update-interval: 24h
     part-max-age: 168h
 ```
