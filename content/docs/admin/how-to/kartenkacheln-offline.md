@@ -103,7 +103,7 @@ sitrep verteilt die Archive nicht weiter: jede Instanz lädt sie selbst bei swis
 
 ## Betrieb mit Kubernetes (Helm)
 
-Das Helm-Chart kennt dafür ab Version 1.2.0 den Abschnitt `mapTiles`. Er ist standardmässig aus. Jeder Pod lädt und aktualisiert seine **eigene Kopie** der Archive in einem eigenen Volume, deshalb brauchen Sie keinen gemeinsamen Speicher (kein ReadWriteMany).
+Das Helm-Chart kennt dafür ab Version 1.2.0 den Abschnitt `mapTiles`. Er ist standardmässig aus. Standardmässig lädt und aktualisiert jeder Pod seine **eigene Kopie** der Archive in einem eigenen Volume, deshalb brauchen Sie keinen gemeinsamen Speicher (kein ReadWriteMany). Wer nur ein Volume zur Verfügung hat, legt die Kacheln auf das Hauptvolume (siehe unten).
 
 ```yaml
 mapTiles:
@@ -112,7 +112,9 @@ mapTiles:
 
 - **Ein Pod:** das Chart legt einen PersistentVolumeClaim an (Standardgrösse 6 Gi). Er überlebt Neustarts und bleibt auch nach `helm uninstall` erhalten, damit die 2,5 GB nicht erneut geladen werden. Die Aktualisierung des Deployments läuft dann mit `Recreate`, weil ein ReadWriteOnce-Volume nicht gleichzeitig am alten und am neuen Pod hängen kann. Das bedeutet eine kurze Unterbrechung bei Updates.
 - **Mehrere Pods oder Autoscaling:** jeder Pod bekommt ein eigenes Volume, das mit dem Pod verschwindet. Jeder neue Pod lädt die Archive daher selbst herunter (rund 2,5 GB Datenverkehr). Bis dahin nutzt seine Karte swisstopo online. Das Deployment wird weiter schrittweise und ohne Unterbrechung aktualisiert.
-- Mit `mapTiles.persistence.type` wählen Sie `pvc` oder `ephemeral` selbst. Die Standardeinstellung `auto` wählt je nach Anzahl der Pods.
+- Mit `mapTiles.persistence.type` wählen Sie `pvc`, `ephemeral` oder `data` selbst. Die Standardeinstellung `auto` wählt je nach Anzahl der Pods.
+- **Kacheln auf dem Hauptvolume (`type: data`, ab Chart 1.3.0):** die Kacheln liegen im Verzeichnis `tiles` des Hauptvolumes (`persistence`), neben dem Zwischenspeicher für Importe. Es wird kein zusätzliches Volume angefordert. Das hilft, wenn die Plattform nur einen bestehenden Claim zuteilt (`persistence.existingClaim`). `persistence.enabled` muss gesetzt sein, `mapTiles.persistence.existingClaim`, `size` und `storageClass` gelten nicht. Ist das Hauptvolume nicht ReadWriteMany, läuft die Aktualisierung mit `Recreate`.
+- **Mehrere Pods auf dem Hauptvolume (ab Chart 1.3.0):** `type: data` geht auch mit mehreren Pods oder Autoscaling, wenn `persistence.accessMode` auf `ReadWriteMany` steht. Alle Pods sehen dieselben Dateien. Das Chart setzt `SITREP_MAP_TILES_LEADER_ONLY` (mit PostgreSQL auch bei einem Pod auf einem ReadWriteMany-Volume, weil bei einer Aktualisierung kurz zwei Pods laufen): nur ein Pod (der Leiter) lädt herunter, aktualisiert und räumt auf, die anderen nutzen seine Archive und übernehmen, wenn er ausfällt. Verliert der Leiter die Sperre, bricht er einen laufenden Download ab. Der Download (rund 2,5 GB) fällt so nur einmal an. Voraussetzung ist PostgreSQL, die Wahl des Leiters läuft über die Datenbank.
 - **NetworkPolicy:** ist `networkPolicy.enabled` gesetzt, muss `networkPolicy.egress` den Zugriff auf `vectortiles.geo.admin.ch` (TCP 443) erlauben, sonst kann kein Pod die Archive laden.
 - **Autoscaling:** der Zwischenspeicher des Betriebssystems für die Kacheln zählt als Speicherverbrauch. Verwenden Sie für das Autoscaling ein CPU-Ziel (`targetCPUUtilizationPercentage`) statt eines Speicher-Ziels.
 

@@ -69,6 +69,14 @@ Bei aktiviertem Autoscaling lässt das Chart `spec.replicas` im Deployment weg, 
 
 **Netzwerk und Ingress.** `networkPolicy.enabled` beschränkt den eingehenden Verkehr auf `networkPolicy.ingressFrom`, den ausgehenden auf DNS und `networkPolicy.egress` (Datenbank, OIDC-Provider, Telemetrie). Anhänge dürfen bis 25 MB gross sein. Erhöhen Sie dafür die Grenze für die Request-Grösse im Ingress-Controller (ingress-nginx: `nginx.ingress.kubernetes.io/proxy-body-size: 30m`).
 
+**Import von Einsätzen (Zwischenspeicher).** Eine hochgeladene Einsatzdatei wartet in einem Zwischenspeicher, bis sie importiert ist, und ein unterbrochener Import wird daraus fortgesetzt. Der Speicher muss deshalb einen Pod-Wechsel überstehen (jede Aktualisierung ersetzt die Pods), und mit mehreren Pods muss jeder Pod dieselben Dateien sehen, weil die Teile eines Uploads bei verschiedenen Pods ankommen können. Das Chart wählt den Ort in dieser Reihenfolge:
+
+1. **Eigenes Volume:** mit `incidentImport.staging.persistence.enabled: true` (und `storageClass` oder `existingClaim`). Bei mehreren Pods muss es `ReadWriteMany` sein.
+2. **Hauptvolume (ab Chart 1.3.0):** ist `persistence.enabled` gesetzt und `persistence.accessMode` auf `ReadWriteMany`, liegt der Zwischenspeicher im Verzeichnis `import` des Hauptvolumes, auch mit mehreren Pods oder Autoscaling. Mit einem Pod genügt `persistence.enabled`, auch mit `ReadWriteOnce`. Dasselbe Volume kann die [Kartenkacheln]({{< relref "/docs/admin/how-to/kartenkacheln-offline" >}}) aufnehmen (`mapTiles.persistence.type: data`), es braucht dann kein zweites Volume.
+3. **Temporärer Speicher des Pods:** in allen anderen Fällen. Upload und Fortsetzung gehen beim Pod-Wechsel verloren, und mit mehreren Pods funktioniert der Import nicht. Das Chart weigert sich deshalb nicht zu rendern, weist aber in den Hinweisen nach der Installation (`NOTES.txt`) darauf hin.
+
+Ein eigenes Volume hat Vorrang vor dem Hauptvolume. Wechseln Sie von einem eigenen Volume auf das Hauptvolume, entfernen Sie den Block `incidentImport.staging.persistence`. Dateien im alten Volume werden nicht übernommen, beenden Sie laufende Importe vorher. Das alte Volume wird vom Chart nicht mehr verwaltet und kann danach gelöscht werden. Nicht abgeschlossene Importe räumt sitrep nach `incidentImport.unfinishedMaxAge` (Standard 7 Tage) selbst auf.
+
 **Verteilung.** Mit mehr als einem Replikat werden die Pods weich auf die Nodes verteilt und mit `maxUnavailable: 0` aktualisiert. Ein PodDisruptionBudget hält bei einem Node-Drain einen Pod verfügbar.
 
 ## Siehe auch
