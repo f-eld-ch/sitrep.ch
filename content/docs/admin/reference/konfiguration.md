@@ -51,6 +51,7 @@ Listen (`allowed-origins`, `acme-domains`) übergeben Sie als wiederholtes Flag,
 | `--oidc-client-id` | `SITREP_OIDC_CLIENT_ID` | leer | Client-ID. Weitere Namen: `OIDC_CLIENT_ID`, `OAUTH2_PROXY_CLIENT_ID` |
 | `--oidc-client-secret` | `SITREP_OIDC_CLIENT_SECRET` | leer | Client-Secret. Weitere Namen: `OIDC_CLIENT_SECRET`, `OAUTH2_PROXY_CLIENT_SECRET` |
 | `--oidc-redirect-url` | `SITREP_OIDC_REDIRECT_URL` | leer | Rücksprungadresse, zum Beispiel `https://sitrep.example.org/oauth2/callback`. Weitere Namen: `OIDC_REDIRECT_URL`, `OAUTH2_PROXY_REDIRECT_URL` |
+| `--oidc-scopes` | `SITREP_OIDC_SCOPES` | `openid profile email offline_access` | Scopes, die sitrep bei der Anmeldung anfordert, durch Leerzeichen oder Komma getrennt. `offline_access` fordert ein Refresh-Token an, das die Sitzung des Anbieters überdauert. Lassen Sie es weg, wenn der Anbieter es ablehnt (Keycloak antwortet mit `invalid_scope`, solange der Scope dem Client nicht zugewiesen ist). Ohne Refresh-Token endet die Anmeldung mit dem ID-Token, bei Keycloak mit der SSO-Sitzung; ZITADEL stellt ein Refresh-Token nur aus, wenn `offline_access` angefordert wird. Weiterer Name: `OIDC_SCOPES` |
 | `--cookie-key` | `SITREP_COOKIE_KEY` | leer | Schlüssel zum Signieren der Sitzungs-Cookies. Erzeugen Sie ihn mit `openssl rand -base64 32`. Weitere Namen: `COOKIE_KEY`, `OIDC_COOKIE_KEY`, `OAUTH2_PROXY_COOKIE_SECRET` |
 | `--insecure-local-auth` | `SITREP_INSECURE_LOCAL_AUTH` | `false` | Erlaubt Zugriff ohne Anmeldung als festen lokalen Benutzer. **Nur zum Ausprobieren, nie in Produktion.** Weiterer Name: `INSECURE_LOCAL_AUTH` |
 
@@ -58,6 +59,7 @@ Regeln:
 
 - Wenn `oidc-client-id` gesetzt ist, müssen auch `oidc-issuer`, `oidc-client-secret` und `oidc-redirect-url` gesetzt sein, sonst startet sitrep nicht.
 - Ist weder `oidc-client-id` noch `insecure-local-auth` gesetzt, startet sitrep nicht.
+- Die Liste in `oidc-scopes` muss `openid` enthalten, sonst startet sitrep nicht.
 
 ## Aufbewahrung
 
