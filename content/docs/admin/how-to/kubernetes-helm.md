@@ -29,6 +29,8 @@ ingress:
       paths: [{ path: / }]
 ```
 
+Die Scopes der Anmeldung steuert `oidc.scopes`. Ist der Wert leer, fordert sitrep `openid profile email offline_access` an. Lehnt Ihr Anbieter `offline_access` ab, setzen Sie zum Beispiel `scopes: openid profile email`. Was das für die Sitzung bedeutet, steht unter [Konfigurationsoptionen]({{< relref "/docs/admin/reference/konfiguration" >}}).
+
 Die Datenbankmigrationen laufen als Hook-Job (`sitrep migrate up`) vor der Installation und vor jedem Upgrade (`pre-install`, `pre-upgrade`). ArgoCD führt ihn als PreSync-Hook aus. So konkurrieren mehrere Replikate nie um das Schema.
 
 ## SQLite (ein Replikat)
