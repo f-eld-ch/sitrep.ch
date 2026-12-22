@@ -52,6 +52,7 @@ Listen (`allowed-origins`, `acme-domains`) übergeben Sie als wiederholtes Flag,
 | `--oidc-client-secret` | `SITREP_OIDC_CLIENT_SECRET` | leer | Client-Secret. Weitere Namen: `OIDC_CLIENT_SECRET`, `OAUTH2_PROXY_CLIENT_SECRET` |
 | `--oidc-redirect-url` | `SITREP_OIDC_REDIRECT_URL` | leer | Rücksprungadresse, zum Beispiel `https://sitrep.example.org/oauth2/callback`. Weitere Namen: `OIDC_REDIRECT_URL`, `OAUTH2_PROXY_REDIRECT_URL` |
 | `--oidc-scopes` | `SITREP_OIDC_SCOPES` | `openid profile email offline_access` | Scopes, die sitrep bei der Anmeldung anfordert, durch Leerzeichen oder Komma getrennt. `offline_access` fordert ein Refresh-Token an, das die Sitzung des Anbieters überdauert. Lassen Sie es weg, wenn der Anbieter es ablehnt (Keycloak antwortet mit `invalid_scope`, solange der Scope dem Client nicht zugewiesen ist). Ohne Refresh-Token endet die Anmeldung mit dem ID-Token, bei Keycloak mit der SSO-Sitzung; ZITADEL stellt ein Refresh-Token nur aus, wenn `offline_access` angefordert wird. Weiterer Name: `OIDC_SCOPES` |
+| `--oidc-user-id-claim` | `SITREP_OIDC_USER_ID_CLAIM` | `sub` | Claim des ID-Tokens, der einen Benutzer kennzeichnet. Standard ist der OIDC-Standard-Claim `sub`; setzen Sie zum Beispiel `userId`, wenn Ihr Anbieter dort die stabile Kennung führt. Der Claim muss im ID-Token enthalten sein (bei Keycloak über einen Mapper mit «Zu ID-Token hinzufügen»). Fehlt er oder ist er leer, wird die Anmeldung abgelehnt; es gibt keinen Rückfall auf `sub`. Rollen, Gruppenmitgliedschaften und Autorenschaft sind unter dieser Kennung gespeichert: Setzen Sie die Option vor der ersten Anmeldung und ändern Sie sie danach nicht mehr, sonst sind bestehende Benutzer nicht mehr zuordenbar. Weiterer Name: `OIDC_USER_ID_CLAIM` |
 | `--cookie-key` | `SITREP_COOKIE_KEY` | leer | Schlüssel zum Signieren der Sitzungs-Cookies. Erzeugen Sie ihn mit `openssl rand -base64 32`. Weitere Namen: `COOKIE_KEY`, `OIDC_COOKIE_KEY`, `OAUTH2_PROXY_COOKIE_SECRET` |
 | `--insecure-local-auth` | `SITREP_INSECURE_LOCAL_AUTH` | `false` | Erlaubt Zugriff ohne Anmeldung als festen lokalen Benutzer. **Nur zum Ausprobieren, nie in Produktion.** Weiterer Name: `INSECURE_LOCAL_AUTH` |
 
@@ -60,6 +61,7 @@ Regeln:
 - Wenn `oidc-client-id` gesetzt ist, müssen auch `oidc-issuer`, `oidc-client-secret` und `oidc-redirect-url` gesetzt sein, sonst startet sitrep nicht.
 - Ist weder `oidc-client-id` noch `insecure-local-auth` gesetzt, startet sitrep nicht.
 - Die Liste in `oidc-scopes` muss `openid` enthalten, sonst startet sitrep nicht.
+- Der Claim in `oidc-user-id-claim` muss ein nicht leerer Text oder eine ganze Zahl sein.
 
 ## Aufbewahrung
 
